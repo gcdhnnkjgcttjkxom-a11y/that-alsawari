@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>منصة العمليات الذكية — متوسطة ذات الصواري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: {
+            ministry: {
+              dark: '#063729',
+              primary: '#0b533e',
+              emerald: '#127357',
+              light: '#e8f5f0',
+              gold: '#c89d3c',
+              goldLight: '#fbf5e6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #f3f6f5; color: #162420; overflow-x: hidden; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .live-dot { animation: pulseDot 1.8s infinite ease-in-out; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: fixed !important; inset: 0 !important; width: 100% !important;
+        background: #ffffff !important; padding: 24px !important; z-index: 99999 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== شاشة القفل والأمان (PIN: 1387) ==================== -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-[#052e22] via-[#0b533e] to-[#073b2c] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-[#c89d3c]/40 p-6 sm:p-8 text-center">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#0b533e] to-[#127357] border-2 border-[#c89d3c] flex items-center justify-center shadow-lg">
+        <svg class="w-11 h-11 text-[#f3d078]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 10.5v6.2c0 1.4 3.6 3.3 8 3.3s8-1.9 8-3.3v-6.2"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 13v7"></path>
+        </svg>
+      </div>
+
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#fbf5e6] text-[#9b7219] border border-[#c89d3c]/40 mb-2">
+        المملكة العربية السعودية — وزارة التعليم
+      </span>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-[#063729]">متوسطة ذات الصواري</h1>
+      <p class="text-sm text-gray-600 font-semibold mt-1">منصة العمليات الذكية وإدارة الانضباط المدرسي</p>
+
+      <div class="mt-6">
+        <label class="block text-xs font-bold text-gray-500 mb-2">أدخل رمز الدخول المعتمد للكادر الإداري والتعليمي</label>
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-48 mx-auto block text-center text-2xl tracking-[0.5em] font-extrabold py-3 px-4 rounded-2xl border-2 border-gray-200 focus:border-[#0b533e] focus:outline-none bg-gray-50 text-[#063729]">
+        <p id="pinError" class="text-xs font-bold text-red-600 mt-2 hidden">رمز الدخول غير صحيح، يرجى المحاولة مرة أخرى</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 max-w-[250px] mx-auto mt-5">
+        <button type="button" onclick="appendPin('1')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">1</button>
+        <button type="button" onclick="appendPin('2')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">2</button>
+        <button type="button" onclick="appendPin('3')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">3</button>
+        <button type="button" onclick="appendPin('4')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">4</button>
+        <button type="button" onclick="appendPin('5')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">5</button>
+        <button type="button" onclick="appendPin('6')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">6</button>
+        <button type="button" onclick="appendPin('7')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">7</button>
+        <button type="button" onclick="appendPin('8')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">8</button>
+        <button type="button" onclick="appendPin('9')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">9</button>
+        <button type="button" onclick="clearPin()" class="py-3 rounded-xl bg-red-50 hover:bg-red-100 active:scale-95 font-bold text-xs text-red-700 transition">مسح</button>
+        <button type="button" onclick="appendPin('0')" class="py-3 rounded-xl bg-gray-100 hover:bg-gray-200 active:scale-95 font-extrabold text-lg text-[#063729] transition">0</button>
+        <button type="button" onclick="verifyPin()" class="py-3 rounded-xl bg-[#0b533e] hover:bg-[#063729] active:scale-95 font-bold text-xs text-white transition">دخول</button>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-gray-100 text-[11px] text-gray-500 flex items-center justify-between">
+        <span>مدير العمليات: خالد علي عوض الزهراني</span>
+        <span class="text-[#0b533e] font-bold">سحابة ذات الصواري ☁️</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== التطبيق الرئيسي ==================== -->
+  <div id="mainApp" class="flex-1 flex flex-col hidden">
+
+    <!-- الهيدر الوزاري العلوي -->
+    <header class="bg-gradient-to-l from-[#063729] via-[#0b533e] to-[#127357] text-white shadow-lg sticky top-0 z-30 border-b-2 border-[#c89d3c]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/10 border border-[#c89d3c]/70 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-[#f5d47a]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight">متوسطة ذات الصواري</h1>
+                <span class="hidden sm:inline-block text-[11px] bg-[#c89d3c]/25 text-[#fae094] border border-[#c89d3c]/50 px-2 py-0.5 rounded-full font-bold">
+                  OPS-DAS-1448
+                </span>
+              </div>
+              <p class="text-[11px] sm:text-xs text-emerald-100/90 font-medium">منصة العمليات الذكية وإدارة الانضباط المدرسي</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div id="cloudStatusBadge" class="flex items-center gap-1.5 bg-black/25 border border-emerald-400/40 px-2.5 py-1.5 rounded-full text-[11px] font-bold">
+              <span id="cloudDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
+              <span id="cloudStatusText" class="text-emerald-100">جاري الاتصال بالسحابة...</span>
+            </div>
+
+            <button onclick="openBadgeModal()" title="بطاقة الاعتماد الرقمية" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition text-xs font-bold flex items-center gap-1">
+              <span>🪪</span>
+              <span class="hidden md:inline">الاعتماد</span>
+            </button>
+
+            <button onclick="lockApp()" title="قفل الشاشة" class="p-2 rounded-xl bg-red-500/20 hover:bg-red-500/35 border border-red-300/30 transition text-xs font-bold">
+              🔒
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-2.5 bg-black/20 border border-[#c89d3c]/40 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 overflow-hidden">
+            <span class="shrink-0 bg-[#c89d3c] text-[#063729] font-extrabold px-2 py-0.5 rounded-md text-[10px]">توجيه عاجل</span>
+            <p id="urgentTickerText" class="truncate font-semibold text-amber-50">نأمل من جميع الزملاء المعلمين رصد الغياب والتأخر في الدقائق الخمس الأولى من كل حصة لضمان دقة مؤشر الانضباط المدرسي.</p>
+          </div>
+          <span id="liveClock" class="shrink-0 text-[11px] text-emerald-200 font-bold hidden sm:inline"></span>
+        </div>
+      </div>
+
+      <!-- شريط التبويبات السبعة -->
+      <nav class="bg-[#052d21]/90 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5">
+          <button onclick="switchTab('ops')" id="tab-ops" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 bg-[#c89d3c] text-[#063729] shadow">
+            <span>📊</span> غرفة العمليات الحية
+          </button>
+          <button onclick="switchTab('teacher')" id="tab-teacher" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10">
+            <span>⚡</span> رصد المعلم السريع
+          </button>
+          <button onclick="switchTab('radar')" id="tab-radar" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10">
+            <span>📡</span> رادار المتكررين
+          </button>
+          <button onclick="switchTab('exit')" id="tab-exit" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10">
+            <span>🚪</span> بوابة الاستئذان
+          </button>
+          <button onclick="switchTab('students')" id="tab-students" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10">
+            <span>🎓</span> الفصول والطلاب (122)
+          </button>
+          <button onclick="switchTab('quality')" id="tab-quality" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10">
+            <span>🏆</span> التميز والجودة
+          </button>
+          <button onclick="switchTab('admin')" id="tab-admin" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10">
+            <span>⚙️</span> إدارة النظام (خالد)
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- المحتوى الرئيسي للأقسام السبعة -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+      <!-- ==================== 1. غرفة العمليات الحية ==================== -->
+      <section id="sec-ops" class="tab-section space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-500">إجمالي الطلاب</span>
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-[#0b533e] flex items-center justify-center font-bold">👥</span>
+            </div>
+            <p class="text-2xl font-black text-[#063729] mt-2" id="statTotalStudents">122</p>
+            <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">موزعون على 6 فصول</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-500">نسبة الانضباط اليوم</span>
+              <span class="w-8 h-8 rounded-xl bg-amber-50 text-[#9b7219] flex items-center justify-center font-bold">📈</span>
+            </div>
+            <p class="text-2xl font-black text-[#0b533e] mt-2" id="statDisciplineRate">100%</p>
+            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div id="statDisciplineBar" class="bg-[#127357] h-full rounded-full transition-all duration-500" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-500">حالات الغياب</span>
+              <span class="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold">🚫</span>
+            </div>
+            <p class="text-2xl font-black text-red-600 mt-2" id="statAbsentCount">0</p>
+            <p class="text-[11px] text-gray-500 font-semibold mt-0.5">مرصودة سحابياً اليوم</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-500">التأخر الصباحي/الحصص</span>
+              <span class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold">⏰</span>
+            </div>
+            <p class="text-2xl font-black text-orange-600 mt-2" id="statLateCount">0</p>
+            <p class="text-[11px] text-gray-500 font-semibold mt-0.5">حالات تأخر مسجلة</p>
+          </div>
+
+          <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-500">الاستئذان والمخالفات</span>
+              <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">📋</span>
+            </div>
+            <div class="flex items-baseline gap-3 mt-2">
+              <p class="text-2xl font-black text-blue-700" id="statExitCount">0</p>
+              <span class="text-xs font-bold text-gray-400">استئذان</span>
+              <span class="text-gray-300">|</span>
+              <p class="text-xl font-black text-purple-700" id="statBehaviorCount">0</p>
+              <span class="text-xs font-bold text-gray-400">سلوك</span>
+            </div>
+            <p class="text-[11px] text-gray-500 font-semibold mt-0.5">مزامنة فورية لكل الكادر</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-extrabold text-[#063729]">مؤشر الانضباط البصري للفصول الدراسية</h2>
+                <p class="text-xs text-gray-500">متابعة حية لنسب الحضور والانضباط لكل فصل</p>
+              </div>
+              <button onclick="forceSyncNow()" class="px-3 py-1.5 rounded-xl bg-[#e8f5f0] hover:bg-[#d5ede4] text-[#0b533e] text-xs font-extrabold transition">
+                🔄 تحديث لحظي
+              </button>
+            </div>
+            <div id="classCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-extrabold text-[#063729]">البث المباشر للعمليات</h2>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">مباشر</span>
+            </div>
+            <div id="liveFeedList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. رصد المعلم السريع ==================== -->
+      <section id="sec-teacher" class="tab-section hidden space-y-5">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-gray-100">
+            <div>
+              <h2 class="text-lg font-extrabold text-[#063729]">بوابة الرصد السريع للمعلمين</h2>
+              <p class="text-xs text-gray-500">اختر اسمك والفصل الدراسي لرصد الغياب أو التأخر أو التميز والمخالفات السلوكية فوراً</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#fbf5e6] text-[#9b7219] text-xs font-bold border border-[#c89d3c]/30">
+              يصل الإشعار لغرفة العمليات والوكيل لحظياً
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+            <div>
+              <label class="block text-xs font-extrabold text-gray-700 mb-1.5">1. اسم المعلم الراصد</label>
+              <select id="teacherSelect" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-[#063729] focus:border-[#0b533e] focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-gray-700 mb-1.5">2. الفصل الدراسي</label>
+              <select id="teacherClassSelect" onchange="renderTeacherStudentList()" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-[#063729] focus:border-[#0b533e] focus:outline-none">
+                <option value="أول أ">أول أ (21 طالباً)</option>
+                <option value="أول ب">أول ب (20 طالباً)</option>
+                <option value="ثاني أ">ثاني أ (22 طالباً)</option>
+                <option value="ثاني ب">ثاني ب (21 طالباً)</option>
+                <option value="ثالث أ">ثالث أ (20 طالباً)</option>
+                <option value="ثالث ب">ثالث ب (18 طالباً)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-gray-700 mb-1.5">3. الحصة الدراسية</label>
+              <select id="teacherPeriodSelect" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-[#063729] focus:border-[#0b533e] focus:outline-none">
+                <option value="الاصطفاف الصباحي">الاصطفاف الصباحي</option>
+                <option value="الحصة الأولى">الحصة الأولى</option>
+                <option value="الحصة الثانية">الحصة الثانية</option>
+                <option value="الحصة الثالثة">الحصة الثالثة</option>
+                <option value="الحصة الرابعة">الحصة الرابعة</option>
+                <option value="الحصة الخامسة">الحصة الخامسة</option>
+                <option value="الحصة السادسة">الحصة السادسة</option>
+                <option value="الحصة السابعة">الحصة السابعة</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <input id="teacherSearchInput" type="text" oninput="renderTeacherStudentList()" placeholder="🔍 ابحث باسم الطالب داخل الفصل..." class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold focus:border-[#0b533e] focus:outline-none">
+          </div>
+
+          <div id="teacherStudentsContainer" class="mt-4 space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. رادار المتكررين ==================== -->
+      <section id="sec-radar" class="tab-section hidden space-y-5">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
+            <div>
+              <h2 class="text-lg font-extrabold text-[#063729]">رادار المتكررين والتدخل المبكر</h2>
+              <p class="text-xs text-gray-500">رصد آلي للطلاب ذوي الغياب أو التأخر أو الملاحظات السلوكية مع إصدار خطاب استدعاء ولي أمر</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-extrabold border border-red-200">
+              متابعة وكيل شؤون الطلاب: أ. خليل المزروعي
+            </span>
+          </div>
+          <div id="radarListContainer" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. بوابة الاستئذان الآمن ==================== -->
+      <section id="sec-exit" class="tab-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <h2 class="text-base font-extrabold text-[#063729] mb-1">تسجيل خروج واستئذان طالب</h2>
+            <p class="text-xs text-gray-500 mb-4">يتم توثيق بيانات ولي الأمر المستلم ووقت الخروج سحابياً</p>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">الفصل</label>
+                <select id="exitClassSelect" onchange="populateExitStudents()" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-bold">
+                  <option value="أول أ">أول أ</option>
+                  <option value="أول ب">أول ب</option>
+                  <option value="ثاني أ">ثاني أ</option>
+                  <option value="ثاني ب">ثاني ب</option>
+                  <option value="ثالث أ">ثالث أ</option>
+                  <option value="ثالث ب">ثالث ب</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">اسم الطالب</label>
+                <select id="exitStudentSelect" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-bold"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">سبب الاستئذان</label>
+                <select id="exitReasonSelect" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-bold">
+                  <option value="موعد طبي / مراجعة مستشفى">موعد طبي / مراجعة مستشفى</option>
+                  <option value="ظرف عائلي طارئ">ظرف عائلي طارئ</option>
+                  <option value="وعكة صحية بالمدرسة">وعكة صحية بالمدرسة</option>
+                  <option value="مراجعة جهة حكومية">مراجعة جهة حكومية</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">اسم المستلم (ولي الأمر)</label>
+                <input id="exitGuardianInput" type="text" placeholder="مثال: والد الطالب / أخوه" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold">
+              </div>
+              <button onclick="registerEarlyExit()" class="w-full py-3 rounded-xl bg-[#0b533e] hover:bg-[#063729] text-white font-extrabold text-sm shadow transition">
+                ✅ اعتماد وتوثيق خروج الطالب
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-extrabold text-[#063729]">سجل بوابة الاستئذان الآمن</h2>
+                <p class="text-xs text-gray-500">جميع حالات الخروج المعتمدة من إدارة المدرسة</p>
+              </div>
+              <span id="exitBadgeCount" class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold">0 حالات</span>
+            </div>
+            <div id="exitRecordsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. كشوفات الفصول والطلاب (122) ==================== -->
+      <section id="sec-students" class="tab-section hidden space-y-5">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
+            <div>
+              <h2 class="text-lg font-extrabold text-[#063729]">كشوفات طلاب متوسطة ذات الصواري (122 طالباً)</h2>
+              <p class="text-xs text-gray-500">قاعدة البيانات الرسمية المعتمدة لجميع الفصول الستة</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="directoryClassFilter" onchange="renderStudentsDirectory()" class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-extrabold text-[#063729]">
+                <option value="ALL">جميع الفصول (122)</option>
+                <option value="أول أ">أول أ (21)</option>
+                <option value="أول ب">أول ب (20)</option>
+                <option value="ثاني أ">ثاني أ (22)</option>
+                <option value="ثاني ب">ثاني ب (21)</option>
+                <option value="ثالث أ">ثالث أ (20)</option>
+                <option value="ثالث ب">ثالث ب (18)</option>
+              </select>
+              <input id="directorySearchInput" type="text" oninput="renderStudentsDirectory()" placeholder="🔍 بحث بالاسم..." class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold">
+            </div>
+          </div>
+
+          <div class="overflow-x-auto mt-4">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-[#e8f5f0] text-[#063729] text-xs font-extrabold">
+                  <th class="py-3 px-3 rounded-r-xl">#</th>
+                  <th class="py-3 px-3">اسم الطالب الرباعي</th>
+                  <th class="py-3 px-3">الفصل</th>
+                  <th class="py-3 px-3">غياب</th>
+                  <th class="py-3 px-3">تأخر</th>
+                  <th class="py-3 px-3">تميز</th>
+                  <th class="py-3 px-3 rounded-l-xl">الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="studentsDirectoryTable" class="divide-y divide-gray-100 text-xs font-bold"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. التميز والجودة ==================== -->
+      <section id="sec-quality" class="tab-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg font-extrabold text-[#063729]">لوحة التميز السلوكي والانضباطي</h2>
+                <p class="text-xs text-gray-500">الطلاب الحاصلون على نقاط تميز من المعلمين وإدارة العمليات</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-[#fbf5e6] text-[#9b7219] text-xs font-extrabold border border-[#c89d3c]/40">
+                معايير الجودة والتميز
+              </span>
+            </div>
+            <div id="excellenceListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="bg-gradient-to-br from-[#063729] to-[#0b533e] text-white rounded-2xl p-5 shadow-md border border-[#c89d3c]">
+            <h3 class="text-base font-extrabold text-[#f5d47a]">إصدار شهادة شكر وتقدير</h3>
+            <p class="text-xs text-emerald-100 mt-1 mb-4">اطبع شهادة شكر معتمدة باسم المدرسة ووكيل شؤون الطلاب للطالب المتميز</p>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-emerald-100 mb-1">اختر الفصل</label>
+                <select id="certClassSelect" onchange="populateCertStudents()" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm font-bold text-white">
+                  <option value="أول أ" class="text-gray-900">أول أ</option>
+                  <option value="أول ب" class="text-gray-900">أول ب</option>
+                  <option value="ثاني أ" class="text-gray-900">ثاني أ</option>
+                  <option value="ثاني ب" class="text-gray-900">ثاني ب</option>
+                  <option value="ثالث أ" class="text-gray-900">ثالث أ</option>
+                  <option value="ثالث ب" class="text-gray-900">ثالث ب</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-emerald-100 mb-1">اسم الطالب المكرم</label>
+                <select id="certStudentSelect" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm font-bold text-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-emerald-100 mb-1">سبب التكريم</label>
+                <input id="certReasonInput" type="text" value="لانضباطه المثالي وتميزه السلوكي في متوسطة ذات الصواري" class="w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-xs font-semibold text-white">
+              </div>
+              <button onclick="printCertificate()" class="w-full py-3 rounded-xl bg-[#c89d3c] hover:bg-[#b58b2d] text-[#063729] font-black text-sm shadow-lg transition">
+                🖨️ معاينة وطباعة الشهادة
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. إدارة النظام (خالد) ==================== -->
+      <section id="sec-admin" class="tab-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-[#063729]">الربط السحابي الدائم (Firebase Cloud)</h2>
+                <p class="text-xs text-gray-500">قاعدة بيانات متوسطة ذات الصواري الخاصة مدمجة ومفعّلة تلقائياً</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">نشط 100%</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">رابط السحابة المدمج في النظام:</label>
+              <div class="flex gap-2">
+                <input id="firebaseUrlInput" type="text" value="https://that-alsawari-default-rtdb.firebaseio.com" class="flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-mono text-left text-[#063729]" dir="ltr">
+                <button onclick="saveCloudUrl()" class="px-4 py-2 rounded-xl bg-[#0b533e] text-white text-xs font-extrabold hover:bg-[#063729] transition">
+                  تحديث
+                </button>
+              </div>
+              <p class="text-[11px] text-emerald-700 font-semibold mt-1.5">
+                ✓ رابط Firebase مدمج داخل الكود مباشرة؛ أي جوال يفتح الموقع يتزامن تلقائياً خلال ثوانٍ.
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">تحديث شريط التوجيه العاجل لجميع المعلمين:</label>
+              <div class="flex gap-2">
+                <input id="urgentInput" type="text" placeholder="اكتب التوجيه العاجل هنا..." class="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold">
+                <button onclick="updateUrgentMessage()" class="px-4 py-2 rounded-xl bg-[#c89d3c] text-[#063729] text-xs font-extrabold hover:opacity-90 transition">
+                  نشر
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+            <div class="border-b border-gray-100 pb-3">
+              <h2 class="text-base font-extrabold text-[#063729]">أدوات مدير العمليات والنسخ الاحتياطي</h2>
+              <p class="text-xs text-gray-500">إدارة السجلات اليومية وتصدير التقارير المعتمدة</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="exportExcelCSV()" class="p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#063729] text-xs font-extrabold transition text-right flex items-center justify-between">
+                <span>📊 تصدير تقرير Excel (CSV)</span>
+                <span>←</span>
+              </button>
+
+              <button onclick="exportBackupJSON()" class="p-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-xs font-extrabold transition text-right flex items-center justify-between">
+                <span>💾 نسخة احتياطية JSON</span>
+                <span>←</span>
+              </button>
+
+              <button onclick="runDemoSimulation()" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold transition text-right flex items-center justify-between">
+                <span>🧪 محاكاة رصد تجريبي</span>
+                <span>←</span>
+              </button>
+
+              <button onclick="resetDailyRecords()" class="p-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-800 text-xs font-extrabold transition text-right flex items-center justify-between">
+                <span>🗑️ تصفير سجلات اليوم</span>
+                <span>←</span>
+              </button>
+            </div>
+
+            <div class="pt-2">
+              <h3 class="text-xs font-extrabold text-gray-700 mb-2">كادر المعلمين المعتمد في المنصة (13 معلماً):</h3>
+              <div id="adminTeachersBadges" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== نافذة بطاقة الاعتماد الرقمية ==================== -->
+  <div id="badgeModal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border-2 border-[#c89d3c]">
+      <div class="bg-gradient-to-l from-[#063729] to-[#0b533e] p-5 text-white text-center relative">
+        <button onclick="closeBadgeModal()" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/15 text-white font-bold">✕</button>
+        <p class="text-[11px] text-[#f5d47a] font-bold">بطاقة اعتماد رقمية — وزارة التعليم</p>
+        <h3 class="text-lg font-extrabold mt-0.5">متوسطة ذات الصواري</h3>
+      </div>
+      <div class="p-5 text-center space-y-3">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#e8f5f0] border border-[#0b533e]/30 flex items-center justify-center text-2xl">🛡️</div>
+        <div>
+          <h4 class="text-base font-black text-[#063729]">أ. خالد علي عوض الزهراني</h4>
+          <p class="text-xs font-bold text-[#9b7219]">مدير العمليات الذكية والانضباط المدرسي</p>
+          <span class="inline-block mt-1 px-3 py-0.5 rounded-full bg-gray-100 text-gray-700 font-mono text-xs font-bold">ID: OPS-DAS-1448</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 text-xs space-y-1">
+          <p class="text-gray-500">اعتماد وكيل المدرسة لشؤون الطلاب:</p>
+          <p class="font-extrabold text-[#063729]">أ. خليل المزروعي</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== منطقة الطباعة ==================== -->
+  <div id="printArea" class="hidden"></div>
+
+  <!-- ==================== إشعار Toast ==================== -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toastContent" class="px-5 py-3 rounded-2xl bg-[#063729] text-white text-xs font-extrabold shadow-2xl border border-[#c89d3c]"></div>
+  </div>
+
+  <script>
+    // ==================== 1. رابط سحابة Firebase الصحيح والمباشر ====================
+    const DEFAULT_CLOUD_URL = 'https://that-alsawari-default-rtdb.firebaseio.com';
+    const ACCESS_PIN = '1387';
+
+    // ==================== 2. قاعدة بيانات الطلاب الـ 122 كاملة ====================
+    const SCHOOL_STUDENTS_BY_CLASS = {
+      'أول أ': [
+        'ابراهيم فهد سلطان الزهراني','ابراهيم محمد ابراهيم الزهراني','باسل سعيد بن بيسان الزهراني',
+        'بندر عيسى عوض الزهراني','بندر محمد بن صالح الزهراني','جاسم عمر سعيد الزهراني',
+        'سيف احمد علي الزهراني','سيف عبدالمجيد محمد الزهراني','عبدالله ابراهيم عبدالله الزهراني',
+        'عبدالله سلمان عبدالله الزهراني','علي احمد علي الزهراني','عماد علي بن عبدالله الزهراني',
+        'فهد سعود خضر الزهراني','فهد صالح علي الزهراني','ماجد صالح بن سودان الزهراني',
+        'ماجد علي موسى الزهراني','مازن رزق الله شبش الزهراني','محمد سعيد بن حسن الزهراني',
+        'محمد عبدالعزيز محمد الثقفي','محمد عريط سعيد الزهراني','وسام علي بن طافف الزهراني'
+      ],
+      'أول ب': [
+        'أنس جابر أحمد الزهراني','باسل محمد أحمد الزهراني','حسام سعيد بن بيسان الزهراني',
+        'خالد علي موسى الزهراني','سالم عبدالله بن سالم الزهراني','عبدالرحمن أحمد بن عبدالله الزهراني',
+        'عبدالعزيز سعد علي الزهراني','عبدالغني أحمد بن محمد الزهراني','عبدالغني حسين علي الزهراني',
+        'عبداللطيف حسين بن عوض الزهراني','عمار أحمد سعيد الزهراني','فراس محمد سواد الزهراني',
+        'فراس محمد عطوان الزهراني','فهد قحطان بن علي الزهراني','فيصل أحمد بن حرش الزهراني',
+        'قيس أحمد بن محمد الزهراني','محفوظ صالح محفوظ العولقي','محمد علي بن حسن الزهراني',
+        'ياسر طاف بن علي الزهراني','يحيى خضر بن القحيم الزهراني'
+      ],
+      'ثاني أ': [
+        'أحمد طفاف احمد الزهراني','ابراهيم علي ابراهيم الزهراني','ابراهيم علي بن احمد الزهراني',
+        'بدر سالم ابن مبروك الزهراني','ثامر عطيه طفاف الزهراني','حسام احمد بن علي الزهراني',
+        'حسام هملان ابراهيم الزهراني','حسين محمد ذيبان الزهراني','رائد سالم عيظه الزهراني',
+        'راكان صالح بن عطيه الزهراني','زهران عبدالله علي الزهراني','سيف احمد بن علي الزهراني',
+        'عادل احمد بن موسى الزهراني','عبدالاله سعد بن احمد الزهراني','عبدالكريم حسين بن حسن الزهراني',
+        'علي رزق الله بشبش الزهراني','عمر مغربي بن سليمان الزهراني','فهد سعد عطية الزهراني',
+        'محمد عبدالعزيز عبدان الزهراني','معاذ عبدالله سالم الزهراني','نايف علي بن طفاف الزهراني',
+        'نواف حسن ابراهيم الزهراني'
+      ],
+      'ثاني ب': [
+        'أحمد فرج عيظه الزهراني','تركي علي عطيه الزهراني','حسام احمد مشني الزهراني',
+        'حسان احمد مشني الزهراني','سعود موسى بن سالم الزهراني','صالح علي صالح الزهراني',
+        'عبد الرحمن عطيه صالح الزهراني','عبدالعزيز حسين ذيبان الزهراني','عبدالكريم ابراهيم بن يحي الزهراني',
+        'عبد الكريم محمد أحمد الزهراني','عبدالله فارس عبدالله الزهراني','علي عطيه بن علي الغامدي',
+        'عمار احمد بن قدان الزهراني','فارس عطيه بن مبروك الزهراني','مؤيد عبدالله بن علي الزهراني',
+        'مالك نواف ابراهيم الزهراني','محمد سواد عازب الزهراني','مناف علي بشبش الزهراني',
+        'نادر احمد بن محمد الزهراني','يزن علي صالح الزهراني','يزن ياسر عوض الزهراني'
+      ],
+      'ثالث أ': [
+        'البراء محمد سواد الزهراني','تركي فهد علي الزهراني','خالد صالح بن موسى الزهراني',
+        'ريان جابر موسى الزهراني','سامي عبدالله بن فرج الزهراني','عبدالرحمن عبدالله بن صالح الزهراني',
+        'عبدالرحمن علي بن سعيد الزهراني','عبد العزيز سفر بشبش الزهراني','عبدالله سالم مهدي الزهراني',
+        'عبدالله علي فرج الزهراني','عبدالله يحي بن احمد الزهراني','فارس عمر بن حتات الزهراني',
+        'فواز سلطان بن علي الزهراني','محمد حسين بن عوض الزهراني','مشاري أحمد بن حرش الزهراني',
+        'معاذ محمد بن احمد الزهراني','وسام سعيد بن بسان الزهراني','وليد علي بن احمد الزهراني',
+        'ياسر علي ابن صالح الزهراني','يحيى عطيه بن سالم الزهراني'
+      ],
+      'ثالث ب': [
+        'أسامه صالح بن ابراهيم الزهراني','بشار عفيف سالم الزهراني','تركي عبدالرحمن علي الزهراني',
+        'حسن علي حسن الشهابي','خالد علي عوض الزهراني','سيف محمد أحمد الزهراني',
+        'عبد العزيز مشخص بن حسن الزهراني','عبدالله علي بن معطى الزهراني','عطيه موسى احمد الزهراني',
+        'علي سعيد علي الزهراني','عمر عريمط سعيد الزهراني','فارس ابراهيم بن يحي الزهراني',
+        'ماجد ابراهيم حسن الزهراني','محمد احمد بن طفاف الزهراني','محمد سعيد عبدالله الزهراني',
+        'مشاري حسن صغير الزهراني','مهند علي عيظه الزهراني','وسيم حسن عويضه الزهراني'
+      ]
+    };
+
+    // ==================== 3. كادر المعلمين الـ 13 المعتمد ====================
+    const TEACHERS_LIST = [
+      'أ. مرضي احمد الزهراني','أ. احمد سعد الزهراني','أ. محمد ربيع الزهراني',
+      'أ. عبدالله المسعودي','أ. خالد العمري','أ. عبدالمحسن العمري',
+      'أ. حسن الشهابي','أ. محمد احمد الزهراني','أ. بندر موسى الزهراني',
+      'أ. فيصل المعيدي','أ. احمد الحسني','أ. عقيلي الشيخي','أ. موسى الزبيدي'
+    ];
+
+    // ==================== 4. الحالة المركزية والمزامنة ====================
+    let appState = {
+      urgentMessage: 'نأمل من جميع الزملاء المعلمين رصد الغياب والتأخر في الدقائق الخمس الأولى من كل حصة لضمان دقة مؤشر الانضباط المدرسي.',
+      logs: [],
+      exits: [],
+      lastUpdated: Date.now()
+    };
+
+    let isSyncing = false;
+    let syncTimer = null;
+
+    function getCloudBaseUrl() {
+      const saved = localStorage.getItem('das_firebase_url');
+      if (saved && saved.includes('firebaseio.com')) {
+        return saved.replace(/\/+$/, '');
+      }
+      localStorage.setItem('das_firebase_url', DEFAULT_CLOUD_URL);
+      return DEFAULT_CLOUD_URL;
+    }
+
+    function getCloudEndpoint() {
+      return `${getCloudBaseUrl()}/that_alsawari_ops.json`;
+    }
+
+    // ==================== 5. نظام القفل والأمان ====================
+    function appendPin(digit) {
+      const input = document.getElementById('pinInput');
+      if (input.value.length < 4) input.value += digit;
+      if (input.value.length === 4) verifyPin();
+    }
+
+    function clearPin() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+    }
+
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === ACCESS_PIN) {
+        sessionStorage.setItem('das_unlocked', '1');
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        initPlatform();
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+        document.getElementById('pinInput').value = '';
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem('das_unlocked');
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      clearPin();
+    }
+
+    document.getElementById('pinInput').addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') verifyPin();
+    });
+
+    // ==================== 6. المزامنة السحابية الحية مع Firebase ====================
+    function setCloudIndicator(status, text) {
+      const dot = document.getElementById('cloudDot');
+      const label = document.getElementById('cloudStatusText');
+      label.textContent = text;
+      if (status === 'ok') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot';
+      } else if (status === 'syncing') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 live-dot';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-400';
+      }
+    }
+
+    async function pullFromCloud(silent = true) {
+      if (isSyncing) return;
+      try {
+        if (!silent) setCloudIndicator('syncing', 'جاري التحديث من السحابة...');
+        const endpoint = `${getCloudEndpoint()}?t=${Date.now()}`;
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network error');
+        const remoteData = await res.json();
+
+        if (remoteData && typeof remoteData === 'object') {
+          appState = {
+            urgentMessage: remoteData.urgentMessage || appState.urgentMessage,
+            logs: Array.isArray(remoteData.logs) ? remoteData.logs : (remoteData.logs ? Object.values(remoteData.logs) : []),
+            exits: Array.isArray(remoteData.exits) ? remoteData.exits : (remoteData.exits ? Object.values(remoteData.exits) : []),
+            lastUpdated: remoteData.lastUpdated || Date.now()
+          };
+          localStorage.setItem('das_local_cache', JSON.stringify(appState));
+        }
+
+        setCloudIndicator('ok', 'متصل بسحابة ذات الصواري 🟢');
+        renderAllViews();
+      } catch (err) {
+        const cached = localStorage.getItem('das_local_cache');
+        if (cached) {
+          try { appState = JSON.parse(cached); } catch (_) {}
+        }
+        setCloudIndicator('err', 'وضع محلي (بانتظار الشبكة)');
+        renderAllViews();
+      }
+    }
+
+    async function pushToCloud() {
+      isSyncing = true;
+      appState.lastUpdated = Date.now();
+      localStorage.setItem('das_local_cache', JSON.stringify(appState));
+      setCloudIndicator('syncing', 'جاري الحفظ في السحابة...');
+      try {
+        const res = await fetch(getCloudEndpoint(), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appState)
+        });
+        if (!res.ok) throw new Error('Save failed');
+        setCloudIndicator('ok', 'تمت المزامنة السحابية 🟢');
+      } catch (err) {
+        setCloudIndicator('err', 'تعذر الاتصال بالسحابة');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function forceSyncNow() {
+      pullFromCloud(false);
+      showToast('تمت مزامنة البيانات مع سحابة ذات الصواري بنجاح');
+    }
+
+    // ==================== 7. تهيئة الواجهة ====================
+    function initPlatform() {
+      document.getElementById('teacherSelect').innerHTML = TEACHERS_LIST.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('adminTeachersBadges').innerHTML = TEACHERS_LIST.map(t => `<span class="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 text-[11px] font-bold">${t}</span>`).join('');
+      populateExitStudents();
+      populateCertStudents();
+      document.getElementById('firebaseUrlInput').value = getCloudBaseUrl();
+
+      pullFromCloud(false);
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(() => pullFromCloud(true), 2500);
+
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const dateStr = now.toLocaleDateString('ar-SA', { weekday: 'long', day: 'numeric', month: 'long' });
+      document.getElementById('liveClock').textContent = `${dateStr} • ${timeStr}`;
+    }
+
+    function switchTab(tabKey) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`sec-${tabKey}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.className = 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:bg-white/10';
+      });
+      const activeBtn = document.getElementById(`tab-${tabKey}`);
+      activeBtn.className = 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 bg-[#c89d3c] text-[#063729] shadow';
+
+      renderAllViews();
+    }
+
+    // ==================== 8. عمليات الرصد السريع ====================
+    async function recordStudentAction(studentName, className, type) {
+      const teacher = document.getElementById('teacherSelect').value;
+      const period = document.getElementById('teacherPeriodSelect').value;
+      const time = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+
+      const entry = {
+        id: 'LOG-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        student: studentName,
+        className: className,
+        type: type,
+        teacher: teacher,
+        period: period,
+        time: time,
+        timestamp: Date.now()
+      };
+
+      appState.logs.unshift(entry);
+      renderAllViews();
+
+      const labels = { absent: 'غياب', late: 'تأخر', behavior: 'ملاحظة سلوكية', star: 'نقطة تميز' };
+      showToast(`تم رصد (${labels[type]}) للطالب: ${studentName}`);
+      await pushToCloud();
+    }
+
+    async function deleteLogEntry(logId) {
+      appState.logs = appState.logs.filter(item => item.id !== logId);
+      renderAllViews();
+      showToast('تم حذف السجل وتحديث السحابة');
+      await pushToCloud();
+    }
+
+    // ==================== 9. الاستئذان ====================
+    function populateExitStudents() {
+      const cls = document.getElementById('exitClassSelect').value;
+      const list = SCHOOL_STUDENTS_BY_CLASS[cls] || [];
+      document.getElementById('exitStudentSelect').innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    async function registerEarlyExit() {
+      const cls = document.getElementById('exitClassSelect').value;
+      const student = document.getElementById('exitStudentSelect').value;
+      const reason = document.getElementById('exitReasonSelect').value;
+      const guardian = document.getElementById('exitGuardianInput').value.trim() || 'ولي الأمر (حضور شخصي)';
+      const time = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+
+      appState.exits.unshift({
+        id: 'EXIT-' + Date.now(), student, className: cls, reason, guardian, time,
+        approvedBy: 'أ. خليل المزروعي / إدارة العمليات'
+      });
+      document.getElementById('exitGuardianInput').value = '';
+      renderAllViews();
+      showToast(`تم اعتماد خروج الطالب: ${student}`);
+      await pushToCloud();
+    }
+
+    // ==================== 10. عرض كافة الواجهات ====================
+    function renderAllViews() {
+      document.getElementById('urgentTickerText').textContent = appState.urgentMessage;
+
+      const totalStudents = 122;
+      const absentLogs = appState.logs.filter(l => l.type === 'absent');
+      const lateLogs = appState.logs.filter(l => l.type === 'late');
+      const behaviorLogs = appState.logs.filter(l => l.type === 'behavior');
+      const uniqueAbsentStudents = new Set(absentLogs.map(l => l.student)).size;
+      const disciplineRate = Math.max(0, Math.round(((totalStudents - uniqueAbsentStudents) / totalStudents) * 100));
+
+      document.getElementById('statTotalStudents').textContent = totalStudents;
+      document.getElementById('statDisciplineRate').textContent = disciplineRate + '%';
+      document.getElementById('statDisciplineBar').style.width = disciplineRate + '%';
+      document.getElementById('statAbsentCount').textContent = absentLogs.length;
+      document.getElementById('statLateCount').textContent = lateLogs.length;
+      document.getElementById('statExitCount').textContent = appState.exits.length;
+      document.getElementById('statBehaviorCount').textContent = behaviorLogs.length;
+
+      renderClassCards();
+      renderLiveFeed();
+      renderTeacherStudentList();
+      renderRadarView();
+      renderExitList();
+      renderStudentsDirectory();
+      renderExcellenceView();
+    }
+
+    function renderClassCards() {
+      const container = document.getElementById('classCardsGrid');
+      container.innerHTML = Object.keys(SCHOOL_STUDENTS_BY_CLASS).map(cls => {
+        const count = SCHOOL_STUDENTS_BY_CLASS[cls].length;
+        const clsAbsent = new Set(appState.logs.filter(l => l.className === cls && l.type === 'absent').map(l => l.student)).size;
+        const clsLate = appState.logs.filter(l => l.className === cls && l.type === 'late').length;
+        const rate = Math.max(0, Math.round(((count - clsAbsent) / count) * 100));
+        const badgeColor = rate >= 95 ? 'bg-emerald-50 text-emerald-700' : (rate >= 85 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700');
+
+        return `
+          <div class="p-3.5 rounded-2xl border border-gray-100 bg-gray-50/70 hover:bg-white hover:shadow-sm transition">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sm text-[#063729]">فصل ${cls}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${badgeColor}">${rate}%</span>
+            </div>
+            <p class="text-[11px] text-gray-500 font-semibold mt-1">العدد: ${count} طالباً</p>
+            <div class="w-full bg-gray-200 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div class="bg-[#0b533e] h-full rounded-full" style="width: ${rate}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-bold mt-2 pt-2 border-t border-gray-100">
+              <span class="text-red-600">غياب: ${clsAbsent}</span>
+              <span class="text-orange-600">تأخر: ${clsLate}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLiveFeed() {
+      const container = document.getElementById('liveFeedList');
+      if (appState.logs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-gray-400">
+            <p class="text-2xl mb-1">✨</p>
+            <p class="text-xs font-bold">لا توجد حالات مرصودة حتى الآن</p>
+            <p class="text-[11px]">انضباط مدرسي مكتمل بنسبة 100%</p>
+          </div>
+        `;
+        return;
+      }
+
+      const typeMeta = {
+        absent: { label: 'غياب', badge: 'bg-red-100 text-red-700', icon: '🚫' },
+        late: { label: 'تأخر', badge: 'bg-orange-100 text-orange-700', icon: '⏰' },
+        behavior: { label: 'ملاحظة سلوكية', badge: 'bg-purple-100 text-purple-700', icon: '⚠️' },
+        star: { label: 'تميز وانضباط', badge: 'bg-emerald-100 text-emerald-700', icon: '⭐' }
+      };
+
+      container.innerHTML = appState.logs.slice(0, 25).map(log => {
+        const meta = typeMeta[log.type] || typeMeta.absent;
+        return `
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${meta.badge}">${meta.icon} ${meta.label}</span>
+                <span class="text-[11px] font-extrabold text-[#0b533e]">${log.className}</span>
+                <span class="text-[10px] text-gray-400">${log.time}</span>
+              </div>
+              <p class="text-xs font-extrabold text-gray-800 mt-1">${log.student}</p>
+              <p class="text-[10px] text-gray-500 mt-0.5">${log.period} • ${log.teacher}</p>
+            </div>
+            <button onclick="deleteLogEntry('${log.id}')" title="حذف السجل" class="text-gray-400 hover:text-red-600 text-xs font-bold p-1">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTeacherStudentList() {
+      const cls = document.getElementById('teacherClassSelect').value;
+      const query = document.getElementById('teacherSearchInput').value.trim();
+      const students = (SCHOOL_STUDENTS_BY_CLASS[cls] || []).filter(s => s.includes(query));
+      const container = document.getElementById('teacherStudentsContainer');
+
+      container.innerHTML = students.map((student, idx) => {
+        const stLogs = appState.logs.filter(l => l.student === student);
+        const absCount = stLogs.filter(l => l.type === 'absent').length;
+        const lateCount = stLogs.filter(l => l.type === 'late').length;
+        const starCount = stLogs.filter(l => l.type === 'star').length;
+
+        return `
+          <div class="p-3 rounded-2xl border border-gray-100 bg-gray-50/60 hover:bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-[#0b533e] text-white text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <div>
+                <p class="text-xs sm:text-sm font-extrabold text-[#063729]">${student}</p>
+                <div class="flex items-center gap-2 text-[10px] font-bold mt-0.5">
+                  ${absCount ? `<span class="text-red-600">غياب: ${absCount}</span>` : ''}
+                  ${lateCount ? `<span class="text-orange-600">تأخر: ${lateCount}</span>` : ''}
+                  ${starCount ? `<span class="text-emerald-600">تميز: ${starCount} ⭐</span>` : ''}
+                  ${(!absCount && !lateCount && !starCount) ? `<span class="text-gray-400">سجل منضبط</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="recordStudentAction('${student}', '${cls}', 'absent')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 hover:text-white text-red-700 border border-red-200 text-xs font-extrabold transition">غياب</button>
+              <button onclick="recordStudentAction('${student}', '${cls}', 'late')" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-600 hover:text-white text-orange-700 border border-orange-200 text-xs font-extrabold transition">تأخر</button>
+              <button onclick="recordStudentAction('${student}', '${cls}', 'behavior')" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-600 hover:text-white text-purple-700 border border-purple-200 text-xs font-extrabold transition">سلوك</button>
+              <button onclick="recordStudentAction('${student}', '${cls}', 'star')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-200 text-xs font-extrabold transition">⭐ تميز</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRadarView() {
+      const container = document.getElementById('radarListContainer');
+      const alertLogs = appState.logs.filter(l => l.type !== 'star');
+
+      if (alertLogs.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+            <p class="text-3xl mb-2">📡</p>
+            <p class="text-sm font-extrabold text-[#063729]">رادار المتابعة نظيف تماماً</p>
+            <p class="text-xs text-gray-500 mt-1">لا توجد حالات غياب أو تأخر متكررة تستدعي التدخل حالياً</p>
+          </div>
+        `;
+        return;
+      }
+
+      const map = {};
+      alertLogs.forEach(l => {
+        if (!map[l.student]) map[l.student] = { student: l.student, className: l.className, absent: 0, late: 0, behavior: 0 };
+        map[l.student][l.type]++;
+      });
+
+      const list = Object.values(map).sort((a, b) => (b.absent + b.late + b.behavior) - (a.absent + a.late + a.behavior));
+      container.innerHTML = list.map(item => `
+        <div class="p-4 rounded-2xl border border-red-100 bg-red-50/30 flex items-center justify-between gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-md bg-[#0b533e] text-white text-[10px] font-bold">${item.className}</span>
+            <h3 class="text-sm font-extrabold text-[#063729] mt-1">${item.student}</h3>
+            <div class="flex items-center gap-3 text-xs font-bold mt-1">
+              <span class="text-red-600">غياب: ${item.absent}</span>
+              <span class="text-orange-600">تأخر: ${item.late}</span>
+              <span class="text-purple-700">سلوك: ${item.behavior}</span>
+            </div>
+          </div>
+          <button onclick="printSummonsLetter('${item.student}', '${item.className}', ${item.absent}, ${item.late})" class="shrink-0 px-3 py-2 rounded-xl bg-[#063729] hover:bg-[#0b533e] text-white text-xs font-extrabold transition">
+            🖨️ خطاب استدعاء
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderExitList() {
+      const container = document.getElementById('exitRecordsList');
+      document.getElementById('exitBadgeCount').textContent = `${appState.exits.length} حالات`;
+
+      if (appState.exits.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 bg-gray-50 rounded-2xl text-gray-400"><p class="text-xs font-bold">لا توجد حالات استئذان مسجلة اليوم</p></div>`;
+        return;
+      }
+
+      container.innerHTML = appState.exits.map(ex => `
+        <div class="p-3.5 rounded-2xl border border-blue-100 bg-blue-50/30 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-bold">${ex.className}</span>
+              <span class="text-xs font-extrabold text-[#063729]">${ex.student}</span>
+            </div>
+            <p class="text-[11px] text-gray-600 font-semibold mt-1">السبب: ${ex.reason} • المستلم: ${ex.guardian}</p>
+          </div>
+          <div class="text-left">
+            <span class="text-xs font-extrabold text-blue-800 block">⏰ ${ex.time}</span>
+            <span class="text-[10px] text-emerald-700 font-bold">معتمد ✓</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStudentsDirectory() {
+      const filterCls = document.getElementById('directoryClassFilter').value;
+      const query = document.getElementById('directorySearchInput').value.trim();
+      const tbody = document.getElementById('studentsDirectoryTable');
+      let rows = [];
+      let counter = 1;
+
+      Object.entries(SCHOOL_STUDENTS_BY_CLASS).forEach(([cls, students]) => {
+        if (filterCls !== 'ALL' && filterCls !== cls) return;
+        students.forEach(student => {
+          if (query && !student.includes(query)) return;
+          const stLogs = appState.logs.filter(l => l.student === student);
+          const abs = stLogs.filter(l => l.type === 'absent').length;
+          const late = stLogs.filter(l => l.type === 'late').length;
+          const star = stLogs.filter(l => l.type === 'star').length;
+          const statusBadge = abs > 0
+            ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px]">غائب</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px]">منتظم</span>';
+
+          rows.push(`
+            <tr class="hover:bg-gray-50">
+              <td class="py-2.5 px-3 text-gray-400">${counter++}</td>
+              <td class="py-2.5 px-3 text-[#063729] font-extrabold">${student}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 text-[11px]">${cls}</span></td>
+              <td class="py-2.5 px-3 text-red-600">${abs}</td>
+              <td class="py-2.5 px-3 text-orange-600">${late}</td>
+              <td class="py-2.5 px-3 text-emerald-600">${star}</td>
+              <td class="py-2.5 px-3">${statusBadge}</td>
+            </tr>
+          `);
+        });
+      });
+      tbody.innerHTML = rows.join('');
+    }
+
+    function populateCertStudents() {
+      const cls = document.getElementById('certClassSelect').value;
+      const list = SCHOOL_STUDENTS_BY_CLASS[cls] || [];
+      document.getElementById('certStudentSelect').innerHTML = list.map(s => `<option value="${s}" class="text-gray-900">${s}</option>`).join('');
+    }
+
+    function renderExcellenceView() {
+      const container = document.getElementById('excellenceListContainer');
+      const starLogs = appState.logs.filter(l => l.type === 'star');
+
+      if (starLogs.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full p-8 rounded-2xl bg-[#fbf5e6]/60 border border-[#c89d3c]/30 text-center">
+            <p class="text-2xl mb-1">🏆</p>
+            <p class="text-xs font-extrabold text-[#063729]">ابدأ بتكريم الطلاب المتميزين من تبويب «رصد المعلم السريع»</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = starLogs.slice(0, 12).map(s => `
+        <div class="p-3.5 rounded-2xl bg-gradient-to-l from-[#fbf5e6] to-white border border-[#c89d3c]/40 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-extrabold text-[#9b7219]">⭐ طالب متميز • ${s.className}</span>
+            <p class="text-xs font-black text-[#063729] mt-0.5">${s.student}</p>
+            <p class="text-[10px] text-gray-500 mt-0.5">رصد: ${s.teacher}</p>
+          </div>
+          <button onclick="quickPrintCert('${s.student}', '${s.className}')" class="px-2.5 py-1.5 rounded-xl bg-[#0b533e] text-white text-[11px] font-bold">شهادة 🖨️</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 11. الطباعة ====================
+    function quickPrintCert(student, cls) {
+      document.getElementById('certClassSelect').value = cls;
+      populateCertStudents();
+      document.getElementById('certStudentSelect').value = student;
+      printCertificate();
+    }
+
+    function printCertificate() {
+      const cls = document.getElementById('certClassSelect').value;
+      const student = document.getElementById('certStudentSelect').value;
+      const reason = document.getElementById('certReasonInput').value;
+      const dateStr = new Date().toLocaleDateString('ar-SA');
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div style="border: 6px double #0b533e; padding: 36px; border-radius: 20px; text-align: center; font-family: 'Cairo', sans-serif; direction: rtl;">
+          <p style="font-size: 14px; font-weight: 700; color: #0b533e;">المملكة العربية السعودية — وزارة التعليم</p>
+          <h2 style="font-size: 20px; font-weight: 900; color: #063729; margin: 4px 0 20px;">متوسطة ذات الصواري</h2>
+          <div style="display: inline-block; background: #fbf5e6; border: 1px solid #c89d3c; color: #9b7219; padding: 6px 24px; border-radius: 99px; font-weight: 800; font-size: 18px; margin-bottom: 20px;">
+            شهادة شكر وتقدير وتميز انضباطي
+          </div>
+          <p style="font-size: 16px; color: #333; margin-bottom: 10px;">تتقدم إدارة متوسطة ذات الصواري بوافر الشكر والتقدير للطالب:</p>
+          <h1 style="font-size: 26px; font-weight: 900; color: #0b533e; margin: 10px 0;">${student}</h1>
+          <p style="font-size: 15px; font-weight: 700; color: #555; margin-bottom: 16px;">المقيد بالصف: (${cls})</p>
+          <p style="font-size: 16px; color: #222; max-width: 600px; margin: 0 auto 30px; line-height: 1.8;">وذلك ${reason}، متمنين له دوام التوفيق والنجاح.</p>
+          <div style="display: flex; justify-content: space-between; margin-top: 40px; padding: 0 30px; font-size: 14px; font-weight: 800; color: #063729;">
+            <div>مدير العمليات الذكية<br/><span style="font-weight: 700; color: #555;">أ. خالد علي عوض الزهراني</span></div>
+            <div>التاريخ: ${dateStr}</div>
+            <div>وكيل شؤون الطلاب<br/><span style="font-weight: 700; color: #555;">أ. خليل المزروعي</span></div>
+          </div>
+        </div>
+      `;
+      printArea.classList.remove('hidden');
+      window.print();
+      setTimeout(() => printArea.classList.add('hidden'), 500);
+    }
+
+    function printSummonsLetter(student, cls, absent, late) {
+      const dateStr = new Date().toLocaleDateString('ar-SA');
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div style="border: 2px solid #063729; padding: 32px; border-radius: 14px; font-family: 'Cairo', sans-serif; direction: rtl; line-height: 1.9;">
+          <div style="text-align: center; border-bottom: 2px solid #0b533e; padding-bottom: 14px; margin-bottom: 20px;">
+            <p style="font-size: 13px; font-weight: 700;">المملكة العربية السعودية — وزارة التعليم — متوسطة ذات الصواري</p>
+            <h2 style="font-size: 20px; font-weight: 900; color: #063729;">إشعار متابعة انضباط واستدعاء ولي أمر</h2>
+          </div>
+          <p style="font-size: 15px; font-weight: 700;">المكرم ولي أمر الطالب: <span style="color: #0b533e;">${student}</span> — الصف: (${cls})</p>
+          <p style="font-size: 14px; margin-top: 12px;">السلام عليكم ورحمة الله وبركاته،<br/>حرصاً من إدارة متوسطة ذات الصواري على انتظام أبنائنا الطلاب، نفيدكم بأنه تم رصد الحالات التالية على ابنكم:</p>
+          <ul style="font-size: 14px; font-weight: 800; color: #b91c1c; margin: 12px 24px;">
+            <li>عدد حالات الغياب المرصودة: ${absent}</li>
+            <li>عدد حالات التأخر المرصودة: ${late}</li>
+          </ul>
+          <p style="font-size: 14px;">نأمل تكرمكم بالحضور إلى إدارة شؤون الطلاب بالمدرسة لمناقشة أسباب ذلك.</p>
+          <div style="display: flex; justify-content: space-between; margin-top: 40px; font-size: 14px; font-weight: 800;">
+            <div>التاريخ: ${dateStr}</div>
+            <div>وكيل شؤون الطلاب: أ. خليل المزروعي</div>
+          </div>
+        </div>
+      `;
+      printArea.classList.remove('hidden');
+      window.print();
+      setTimeout(() => printArea.classList.add('hidden'), 500);
+    }
+
+    // ==================== 12. أدوات الإدارة ====================
+    function saveCloudUrl() {
+      const val = document.getElementById('firebaseUrlInput').value.trim();
+      if (!val.startsWith('https://')) {
+        showToast('يرجى إدخال رابط يبدأ بـ https://');
+        return;
+      }
+      localStorage.setItem('das_firebase_url', val);
+      pullFromCloud(false);
+      showToast('تم تحديث رابط السحابة والاتصال بنجاح');
+    }
+
+    async function updateUrgentMessage() {
+      const txt = document.getElementById('urgentInput').value.trim();
+      if (!txt) return;
+      appState.urgentMessage = txt;
+      document.getElementById('urgentInput').value = '';
+      renderAllViews();
+      showToast('تم تعميم التوجيه العاجل على جميع الأجهزة');
+      await pushToCloud();
+    }
+
+    function exportExcelCSV() {
+      let csv = '\uFEFFاسم الطالب,الفصل,نوع الحالة,الحصة,المعلم الراصد,الوقت\n';
+      appState.logs.forEach(l => {
+        csv += `"${l.student}","${l.className}","${l.type}","${l.period}","${l.teacher}","${l.time}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `تقرير_انضباط_ذات_الصواري_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف Excel بنجاح');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نسخة_احتياطية_ذات_الصواري_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم حفظ النسخة الاحتياطية JSON');
+    }
+
+    async function runDemoSimulation() {
+      await recordStudentAction('ابراهيم فهد سلطان الزهراني', 'أول أ', 'star');
+      await recordStudentAction('أنس جابر أحمد الزهراني', 'أول ب', 'late');
+      showToast('تمت إضافة بيانات تجريبية ومزامنتها سحابياً');
+    }
+
+    async function resetDailyRecords() {
+      appState.logs = [];
+      appState.exits = [];
+      renderAllViews();
+      showToast('تم تصفير سجلات اليوم وتحديث السحابة');
+      await pushToCloud();
+    }
+
+    function openBadgeModal() {
+      const m = document.getElementById('badgeModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeBadgeModal() {
+      const m = document.getElementById('badgeModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastContent').textContent = msg;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 3000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem('das_unlocked') === '1') {
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        initPlatform();
+      }
+    });
+  </script>
+</body>
+</html>
